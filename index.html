@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia de Cultura General</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brandBlue: '#1d4ed8',
+            brandBlueDark: '#1e3a8a',
+            brandGreen: '#059669',
+            brandGreenDark: '#047857',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      position: relative;
+      background-color: #fdf5d7;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 249, 230, 0.92) 0%, rgba(253, 245, 215, 0.55) 42%, transparent 72%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(239, 246, 255, 0.68) 52%, rgba(236, 253, 245, 0.72) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg opacity='0.14'%3E%3Ccircle cx='58' cy='116' r='26' fill='%23b47b44'/%3E%3Ccircle cx='58' cy='121' r='17' fill='%23fbd8b4'/%3E%3Cpath d='M36 154c4-14 14-20 22-20s18 6 22 20' fill='%23b47b44'/%3E%3Cpath d='M42 104c-2-12 6-20 14-16' stroke='%235c3a1d' stroke-width='3'/%3E%3Ccircle cx='51' cy='116' r='2.5' fill='%23291d14'/%3E%3Ccircle cx='65' cy='116' r='2.5' fill='%23291d14'/%3E%3C/g%3E%3Ctext x='92' y='84' font-family='Inter,Arial,sans-serif' font-size='44' font-weight='900' fill='%23eab308' opacity='0.22'%3E%3F%3C/text%3E%3Ctext x='128' y='64' font-family='Inter,Arial,sans-serif' font-size='28' font-weight='900' fill='%23ca8a04' opacity='0.18'%3E%3F%3C/text%3E%3Cg opacity='0.11' transform='translate(116 112)'%3E%3Ccircle cx='44' cy='44' r='22' fill='%239a6535'/%3E%3Cpath d='M70 28c6-12 20-12 24 0' stroke='%23eab308' stroke-width='5'/%3E%3Ccircle cx='78' cy='40' r='3' fill='%23eab308'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      background-size: auto, cover, 220px 220px;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    .option-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Encabezado superior -->
+    <header class="bg-white/90 backdrop-blur border-b border-blue-100 sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-emerald-600 text-white flex items-center justify-center font-extrabold shadow-sm">
+            Q
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">Solo Quiz • Multijugador</p>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Trivia de Cultura General</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+          <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Meta: 15 aciertos
+          </span>
+          <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+            +1 acierto / -1 fallo
+          </span>
+          <button
+            id="btn-toggle-sound"
+            type="button"
+            aria-pressed="true"
+            title="Activar o silenciar sonido"
+            class="px-3 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200 hover:border-blue-400 hover:text-blue-700 transition flex items-center gap-1.5"
+          >
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">Sonido</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenedor principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+      <!-- Mensaje toast / aviso (sin alert) -->
+      <div id="toast" class="hidden mb-4 px-4 py-3 rounded-xl border text-sm font-medium shadow-sm"></div>
+
+      <!-- 1. MENÚ PRINCIPAL -->
+      <section id="screen-menu" class="space-y-6">
+        <div class="bg-white rounded-3xl border border-blue-100 shadow-sm p-6 sm:p-10 text-center">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-wide border border-blue-200 mb-4">
+            Elige tu modo de juego
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            ¿Listos para llegar a <span class="text-emerald-600">15 aciertos</span>?
+          </h2>
+          <p class="mt-3 text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+            Compite por turnos de 2 a 10 jugadores. Cada respuesta correcta suma <strong class="text-emerald-700">+1 punto</strong> y <strong class="text-emerald-700">+1 acierto</strong>; cada fallo resta <strong class="text-blue-700">-1 punto</strong> (mínimo 0).
+          </p>
+
+          <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+            <button type="button" data-mode="futbol" class="mode-card group rounded-2xl border-2 border-blue-100 hover:border-blue-600 bg-white p-5 shadow-sm hover:shadow-md transition text-left">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl font-bold group-hover:bg-blue-700 group-hover:text-white transition">⚽</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">50 preg.</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Fútbol</h3>
+              <p class="text-sm text-slate-500 mt-1">Mundiales, clubes, estadios, reglas y leyendas.</p>
+            </button>
+
+            <button type="button" data-mode="historia" class="mode-card group rounded-2xl border-2 border-blue-100 hover:border-blue-600 bg-white p-5 shadow-sm hover:shadow-md transition text-left">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center text-xl font-bold group-hover:bg-blue-700 group-hover:text-white transition">🏛️</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">50 preg.</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition">Historia</h3>
+              <p class="text-sm text-slate-500 mt-1">Civilizaciones, revoluciones, fechas y personajes.</p>
+            </button>
+
+            <button type="button" data-mode="famosos" class="mode-card group rounded-2xl border-2 border-blue-100 hover:border-blue-600 bg-white p-5 shadow-sm hover:shadow-md transition text-left">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl font-bold group-hover:bg-emerald-600 group-hover:text-white transition">⭐</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">50 preg.</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">Famosos</h3>
+              <p class="text-sm text-slate-500 mt-1">Cine, música, arte, ciencia y cultura pop.</p>
+            </button>
+
+            <button type="button" data-mode="geografia" class="mode-card group rounded-2xl border-2 border-blue-100 hover:border-blue-600 bg-white p-5 shadow-sm hover:shadow-md transition text-left">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl font-bold group-hover:bg-emerald-600 group-hover:text-white transition">🌍</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">50 preg.</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition">Geografía</h3>
+              <p class="text-sm text-slate-500 mt-1">Países, capitales, ríos, océanos y montañas.</p>
+            </button>
+
+            <button type="button" data-mode="mixto" class="mode-card group sm:col-span-2 lg:col-span-2 rounded-2xl border-2 border-emerald-200 hover:border-emerald-600 bg-gradient-to-r from-blue-50/70 via-white to-emerald-50/80 p-5 shadow-sm hover:shadow-md transition text-left">
+              <div class="flex items-center justify-between mb-3">
+                <span class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-700 to-emerald-600 text-white flex items-center justify-center text-xl font-bold">🎲</span>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">200 preg. • Recomendado</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition">Mixto</h3>
+              <p class="text-sm text-slate-600 mt-1">Combina Fútbol, Historia, Famosos y Geografía en un mazo equilibrado sin repetir fácilmente.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CONFIGURACIÓN DE JUGADORES -->
+      <section id="screen-players" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-blue-100 shadow-sm p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Modo seleccionado</p>
+              <h2 id="selected-mode-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Mixto</h2>
+            </div>
+            <button id="btn-back-menu" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 transition">
+              ← Volver al menú
+            </button>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 bg-blue-50/70 border border-blue-100 rounded-2xl p-4 sm:p-5">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg">Cantidad de jugadores</h3>
+              <p class="text-sm text-slate-600">Mínimo 2 jugadores, máximo 10 jugadores.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="btn-dec-players" type="button" class="w-11 h-11 rounded-xl bg-white border border-blue-200 text-blue-700 font-extrabold text-xl hover:bg-blue-700 hover:text-white transition disabled:opacity-40">
+                −
+              </button>
+              <div class="px-4 py-2 rounded-xl bg-white border border-blue-200 min-w-[92px] text-center">
+                <span id="player-count-display" class="text-xl font-extrabold text-blue-800">2</span>
+                <span class="text-xs font-semibold text-slate-500 block">jugadores</span>
+              </div>
+              <button id="btn-inc-players" type="button" class="w-11 h-11 rounded-xl bg-white border border-emerald-200 text-emerald-700 font-extrabold text-xl hover:bg-emerald-600 hover:text-white transition disabled:opacity-40">
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-bold text-slate-900">Nombres de los jugadores</h3>
+              <button id="btn-add-player" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-sm hover:bg-emerald-600 hover:text-white transition disabled:opacity-40">
+                + Agregar jugador
+              </button>
+            </div>
+
+            <div id="players-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center justify-end gap-3">
+            <button id="btn-start-quiz" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-700 to-emerald-600 hover:from-blue-800 hover:to-emerald-700 text-white font-bold text-base shadow-md transition">
+              Iniciar quiz →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PANTALLA DE QUIZ -->
+      <section id="screen-quiz" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Tarjeta principal de pregunta -->
+          <div class="lg:col-span-8 bg-white rounded-3xl border border-blue-100 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-full bg-blue-700 text-white text-xs font-bold uppercase tracking-wide" id="quiz-mode-badge">
+                  Mixto
+                </span>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold" id="quiz-question-topic">
+                  Tema: Geografía
+                </span>
+              </div>
+              <button id="btn-quit-to-menu" type="button" class="text-xs sm:text-sm font-semibold text-slate-500 hover:text-blue-700 transition">
+                Salir al menú
+              </button>
+            </div>
+
+            <!-- Info del jugador en turno -->
+            <div class="bg-gradient-to-r from-blue-50 to-emerald-50 border border-blue-100 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-blue-700">Turno de</p>
+                <h2 id="turn-player-name" class="text-2xl font-extrabold text-slate-900">Jugador 1</h2>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <span class="text-xs font-semibold text-slate-500 block">Puntaje</span>
+                  <span id="turn-player-score" class="text-xl font-extrabold text-blue-700">0 pts</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-semibold text-slate-500 block">Meta</span>
+                  <span id="turn-player-progress" class="text-xl font-extrabold text-emerald-700">0/15 aciertos</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra de progreso hacia 15 aciertos -->
+            <div>
+              <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                <div id="turn-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Temporizador de 10 segundos -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                <span class="text-slate-700 flex items-center gap-1.5">
+                  <span>⏱️</span>
+                  <span>Tiempo restante</span>
+                </span>
+                <span id="timer-countdown" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 tabular-nums">
+                  10s
+                </span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div id="timer-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <!-- Pregunta -->
+            <div class="space-y-4">
+              <h3 id="question-text" class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                Cargando pregunta...
+              </h3>
+
+              <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Retroalimentación -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p id="feedback-title" class="font-extrabold text-base"></p>
+                <p id="feedback-detail" class="text-sm mt-0.5"></p>
+              </div>
+              <button id="btn-next-turn" type="button" class="px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm shrink-0 transition">
+                Siguiente turno →
+              </button>
+            </div>
+          </div>
+
+          <!-- Marcador lateral / superior en móvil -->
+          <aside class="lg:col-span-4 bg-white rounded-3xl border border-blue-100 shadow-sm p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-extrabold text-slate-900 text-base">Marcador de jugadores</h3>
+              <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Meta: 15</span>
+            </div>
+            <ul id="scoreboard-list" class="space-y-2.5"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4. VICTORIA / FIN DE PARTIDA -->
+      <section id="screen-victory" class="hidden">
+        <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-6 sm:p-10 text-center space-y-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-extrabold">
+            🏆
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">¡Partida terminada!</p>
+            <h2 id="winner-heading" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-1">
+              ¡Ganó Jugador 1!
+            </h2>
+            <p id="winner-subtitle" class="text-slate-600 mt-2">
+              Alcanzó los 15 aciertos requeridos para ganar.
+            </p>
+          </div>
+
+          <div class="max-w-2xl mx-auto text-left">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Tabla final de posiciones</h3>
+            <div class="overflow-hidden rounded-2xl border border-slate-200">
+              <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-slate-600 font-semibold">
+                  <tr>
+                    <th class="py-3 px-4 text-left">#</th>
+                    <th class="py-3 px-4 text-left">Jugador</th>
+                    <th class="py-3 px-4 text-center">Aciertos</th>
+                    <th class="py-3 px-4 text-right">Puntos</th>
+                  </tr>
+                </thead>
+                <tbody id="final-standings-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button id="btn-play-again" type="button" class="px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+              Jugar de nuevo
+            </button>
+            <button id="btn-victory-menu" type="button" class="px-6 py-3.5 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-bold transition">
+              Volver al menú
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const WIN_GOAL = 15;
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 10;
+    const QUESTION_SECONDS = 10;
+
+    const MODE_LABELS = {
+      futbol: 'Fútbol',
+      historia: 'Historia',
+      famosos: 'Famosos',
+      geografia: 'Geografía',
+      mixto: 'Mixto',
+    };
+
+    // Banco de preguntas (50 por tema, 3 opciones: 1 correcta y 2 incorrectas)
+    const QUESTION_BANK = {
+      futbol: [
+        ["¿Cuál es el país que ha ganado más Copas Mundiales de la FIFA?", "Brasil", "Argentina", "Alemania"],
+        ["¿En qué año se jugó la primera Copa Mundial de la FIFA?", "1930", "1928", "1934"],
+        ["¿Qué club ha ganado más veces la UEFA Champions League?", "Real Madrid", "AC Milan", "Bayern Múnich"],
+        ["¿Cuántos jugadores por equipo están en el campo al inicio de un partido?", "11", "9", "10"],
+        ["¿Qué selección ganó el Mundial de Qatar 2022?", "Argentina", "Francia", "Croacia"],
+        ["¿Quién es conocido históricamente como 'O Rei' del fútbol?", "Pelé", "Maradona", "Ronaldo"],
+        ["¿En qué estadio juega como local el Liverpool F.C.?", "Anfield", "Goodison Park", "Wembley"],
+        ["¿Cuánto dura un partido oficial sin contar el tiempo agregado?", "90 minutos", "60 minutos", "120 minutos"],
+        ["¿A qué distancia está el punto de penal de la línea de gol?", "11 metros", "9 metros", "16 metros"],
+        ["¿Qué jugador anotó el famoso gol conocido como 'La Mano de Dios'?", "Diego Maradona", "Pelé", "Zinedine Zidane"],
+        ["¿Qué color de tarjeta muestra el árbitro para expulsar a un jugador?", "Roja", "Amarilla", "Azul"],
+        ["¿Cuál es la liga de primera división de España?", "LaLiga", "Premier League", "Serie A"],
+        ["¿Qué país organizó la Copa Mundial de la FIFA en 1970 y 1986?", "México", "Brasil", "Argentina"],
+        ["¿En qué país nació Lionel Messi?", "Argentina", "Brasil", "Uruguay"],
+        ["¿En qué país nació Cristiano Ronaldo?", "Portugal", "España", "Brasil"],
+        ["¿Qué selección ganó la Eurocopa 2024?", "España", "Inglaterra", "Francia"],
+        ["¿Qué jugador tiene el récord de más goles en Copas Mundiales?", "Miroslav Klose", "Pelé", "Lionel Messi"],
+        ["¿Qué selección ganó el Mundial de 2018 en Rusia?", "Francia", "Croacia", "Bélgica"],
+        ["¿Qué selección ganó el Mundial de 2014 en Brasil?", "Alemania", "Argentina", "Países Bajos"],
+        ["¿Qué selección ganó el Mundial de 2010 en Sudáfrica?", "España", "Países Bajos", "Uruguay"],
+        ["¿Qué selección ganó el Mundial de 1998 en Francia?", "Francia", "Brasil", "Italia"],
+        ["¿Qué selección ganó el Mundial de 1966 en Inglaterra?", "Inglaterra", "Alemania Federal", "Portugal"],
+        ["¿Cómo se llama el estadio del FC Barcelona?", "Spotify Camp Nou", "Estadio Cornellà", "Montjuïc"],
+        ["¿Cómo se llama el estadio del Real Madrid?", "Santiago Bernabéu", "Vicente Calderón", "Metropolitano"],
+        ["¿Cómo se llama el estadio del Bayern Múnich?", "Allianz Arena", "Olympiastadion", "Signal Iduna Park"],
+        ["¿Cómo se llama el estadio del Manchester United?", "Old Trafford", "Anfield", "Etihad Stadium"],
+        ["¿Cómo se llama el estadio del AC Milan y el Inter?", "San Siro", "Stadio Olimpico", "Juventus Stadium"],
+        ["¿En qué ciudad se encuentra el estadio Maracaná?", "Río de Janeiro", "São Paulo", "Belo Horizonte"],
+        ["¿Qué país ganó la Copa América 2024?", "Argentina", "Colombia", "Uruguay"],
+        ["¿Qué futbolista es conocido como 'El Fenómeno'?", "Ronaldo Nazário", "Ronaldinho", "Kaká"],
+        ["¿Qué futbolista es conocido como 'Zizou'?", "Zinedine Zidane", "Thierry Henry", "Michel Platini"],
+        ["¿Qué futbolista es conocido como 'La Pulga'?", "Lionel Messi", "Neymar", "Ángel Di María"],
+        ["¿Qué futbolista es conocido como 'CR7'?", "Cristiano Ronaldo", "Luís Figo", "Pepe"],
+        ["¿Qué selección ganó el primer Mundial de la FIFA en 1930?", "Uruguay", "Argentina", "Italia"],
+        ["¿Cuántos minutos dura cada tiempo extra en una prórroga?", "15 minutos", "10 minutos", "20 minutos"],
+        ["¿Qué parte del cuerpo no puede usar un jugador de campo legalmente?", "Mano o brazo", "Cabeza", "Pecho"],
+        ["¿Cómo se llama la sanción por estar adelantado al recibir el pase?", "Fuera de juego", "Tiro libre indirecto", "Mano intencional"],
+        ["¿Qué competición reúne a los campeones continentales de clubes?", "Copa Mundial de Clubes", "Copa Confederaciones", "Supercopa de Europa"],
+        ["¿Qué club inglés ganó el triplete en 1999?", "Manchester United", "Liverpool", "Arsenal"],
+        ["¿Qué club español ganó el sextete en 2009?", "FC Barcelona", "Real Madrid", "Atlético de Madrid"],
+        ["¿Qué país organizó el Mundial de 2002 junto con Japón?", "Corea del Sur", "China", "Australia"],
+        ["¿Qué jugador ganó el Balón de Oro 2024?", "Rodri", "Vinícius Júnior", "Jude Bellingham"],
+        ["¿Qué selección ganó el Mundial Femenino 2023?", "España", "Inglaterra", "Estados Unidos"],
+        ["¿Qué significa VAR en el fútbol?", "Video Assistant Referee", "Virtual Assistant Replay", "Video Action Review"],
+        ["¿Cuántos cambios suelen permitirse en partidos oficiales actuales?", "5", "3", "7"],
+        ["¿Qué club argentino es conocido como 'Xeneize'?", "Boca Juniors", "Independiente", "Racing Club"],
+        ["¿Qué club argentino es conocido como 'Millonario'?", "River Plate", "San Lorenzo", "Vélez Sarsfield"],
+        ["¿Qué selección ganó la Eurocopa 2020 (jugada en 2021)?", "Italia", "Inglaterra", "Dinamarca"],
+        ["¿En qué año se fundó la FIFA?", "1904", "1910", "1924"],
+        ["¿Qué arquero italiano ganó el Mundial de 2006?", "Gianluigi Buffon", "Iker Casillas", "Manuel Neuer"],
+      ],
+      historia: [
+        ["¿En qué año terminó la Segunda Guerra Mundial?", "1945", "1943", "1948"],
+        ["¿Quién fue el primer presidente de México?", "Guadalupe Victoria", "Agustín de Iturbide", "Vicente Guerrero"],
+        ["¿En qué año llegó Cristóbal Colón a América?", "1492", "1498", "1519"],
+        ["¿Qué civilización construyó las pirámides de Giza?", "La egipcia", "La romana", "La babilónica"],
+        ["¿En qué año cayó el Muro de Berlín?", "1989", "1985", "1991"],
+        ["¿En qué ciudad antigua se originaron los Juegos Olímpicos?", "Olimpia", "Esparta", "Atenas"],
+        ["¿Quién inventó la imprenta de tipos móviles en Europa?", "Johannes Gutenberg", "Leonardo da Vinci", "Galileo Galilei"],
+        ["¿Qué imperio construyó la ciudadela de Machu Picchu?", "El imperio inca", "El imperio azteca", "La cultura olmeca"],
+        ["¿En qué año inició la Revolución Francesa?", "1789", "1776", "1804"],
+        ["¿Quién fue el primer ser humano en viajar al espacio?", "Yuri Gagarin", "Neil Armstrong", "Buzz Aldrin"],
+        ["¿Quién lideró la independencia de la India sin violencia?", "Mahatma Gandhi", "Jawaharlal Nehru", "Subhas Chandra Bose"],
+        ["¿En qué año se hundió el Titanic?", "1912", "1908", "1918"],
+        ["¿Qué ciudad fue sepultada por el Vesubio en el 79 d. C.?", "Pompeya", "Herculano", "Cartago"],
+        ["¿En qué año comenzó la Primera Guerra Mundial?", "1914", "1912", "1918"],
+        ["¿Quién es conocido como 'El Libertador' en Sudamérica?", "Simón Bolívar", "José de San Martín", "Bernardo O'Higgins"],
+        ["¿En qué año inició la Independencia de México?", "1810", "1808", "1821"],
+        ["¿En qué año terminó la Revolución Mexicana (cronología clásica)?", "1917", "1910", "1924"],
+        ["¿Quién fue el primer hombre en pisar la Luna?", "Neil Armstrong", "Yuri Gagarin", "Michael Collins"],
+        ["¿Qué imperio tenía como capital a Tenochtitlan?", "El imperio mexica", "El imperio inca", "La civilización tolteca"],
+        ["¿En qué año cayó Constantinopla?", "1453", "1492", "1389"],
+        ["¿Quién fue el emperador francés coronado en 1804?", "Napoleón Bonaparte", "Luis XVI", "Carlos X"],
+        ["¿Qué tratado puso fin a la Primera Guerra Mundial?", "Tratado de Versalles", "Tratado de Tordesillas", "Paz de Westfalia"],
+        ["¿En qué año se disolvió oficialmente la Unión Soviética?", "1991", "1989", "1995"],
+        ["¿Quién pintó el techo de la Capilla Sixtina?", "Miguel Ángel", "Rafael", "Donatello"],
+        ["¿Qué reina fue la última gobernante del Antiguo Egipto?", "Cleopatra", "Nefertiti", "Hatshepsut"],
+        ["¿En qué siglo ocurrió la Peste Negra en Europa?", "Siglo XIV", "Siglo XII", "Siglo XVI"],
+        ["¿Quién escribió 'El príncipe'?", "Nicolás Maquiavelo", "Thomas Hobbes", "John Locke"],
+        ["¿Qué civilización destacó por su escritura glífica y calendario?", "La maya", "La zapoteca", "La teotihuacana"],
+        ["¿En qué año se firmó la Independencia de EE. UU.?", "1776", "1783", "1765"],
+        ["¿Qué muro construyó la dinastía Qin y posteriores en China?", "La Gran Muralla China", "Muralla de Adriano", "Muralla Aureliana"],
+        ["¿Quién fue el primer presidente de Estados Unidos?", "George Washington", "Thomas Jefferson", "John Adams"],
+        ["¿Qué conflicto enfrentó a EE. UU. y la URSS sin combate masivo?", "Guerra Fría", "Guerra de Corea", "Guerra de Vietnam"],
+        ["¿En qué año se lanzó la primera bomba atómica en Hiroshima?", "1945", "1943", "1946"],
+        ["¿Qué faraón es famoso por su tumba descubierta en 1922?", "Tutankamón", "Ramsés II", "Akhenatón"],
+        ["¿En qué país nació Adolf Hitler?", "Austria", "Alemania", "Suiza"],
+        ["¿Qué filósofo griego fue maestro de Alejandro Magno?", "Aristóteles", "Sócrates", "Pitágoras"],
+        ["¿En qué año ocurrió el ataque a Pearl Harbor?", "1941", "1939", "1943"],
+        ["¿Quién encabezó la revolución cubana de 1959?", "Fidel Castro", "Fulgencio Batista", "Camilo Cienfuegos"],
+        ["¿Qué imperio gobernó gran parte del Mediterráneo desde Roma?", "Imperio romano", "Imperio otomano", "Imperio bizantino"],
+        ["¿En qué año se promulgó la Constitución mexicana vigente?", "1917", "1857", "1929"],
+        ["¿Qué barco llevó a Charles Darwin en su viaje científico?", "HMS Beagle", "HMS Endeavour", "Santa María"],
+        ["¿Quién fue el primer emperador de Roma?", "Augusto", "Julio César", "Nerón"],
+        ["¿En qué ciudad se firmó la paz de Westfalia en 1648?", "Münster y Osnabrück", "Versalles", "Viena"],
+        ["¿Qué movimiento inició Martín Lutero en 1517?", "La Reforma protestante", "La Contrarreforma", "La Inquisición"],
+        ["¿En qué año se inauguró el Canal de Panamá?", "1914", "1904", "1920"],
+        ["¿Quién fue la primera mujer en ganar un Premio Nobel?", "Marie Curie", "Rosalind Franklin", "Ada Lovelace"],
+        ["¿Qué guerra enfrentó al norte y al sur de EE. UU.?", "Guerra de Secesión", "Guerra de Independencia", "Guerra Hispano-Estadounidense"],
+        ["¿En qué año se fundó la ONU?", "1945", "1919", "1948"],
+        ["¿Qué sistema de escritura usaban los sumerios?", "Cuneiforme", "Jeroglífico", "Lineal B"],
+        ["¿En qué país comenzó la Revolución Industrial?", "Reino Unido", "Francia", "Alemania"],
+      ],
+      famosos: [
+        ["¿Qué cantante mexicana es conocida como la 'Diva de la Banda'?", "Jenni Rivera", "Ana Gabriel", "Paquita la del Barrio"],
+        ["¿Qué actor interpreta a Iron Man en el MCU?", "Robert Downey Jr.", "Chris Evans", "Mark Ruffalo"],
+        ["¿Quién es conocida como 'La Reina del Pop'?", "Madonna", "Cher", "Cyndi Lauper"],
+        ["¿Qué actor protagonizó 'Titanic' junto a Kate Winslet?", "Leonardo DiCaprio", "Brad Pitt", "Matt Damon"],
+        ["¿Qué cantante puertorriqueño lanzó 'Un Verano Sin Ti'?", "Bad Bunny", "Ozuna", "J Balvin"],
+        ["¿Qué físico teórico desarrolló la teoría de la relatividad?", "Albert Einstein", "Nikola Tesla", "Max Planck"],
+        ["¿Quién interpretó a Harry Potter en el cine?", "Daniel Radcliffe", "Rupert Grint", "Elijah Wood"],
+        ["¿Qué cantante colombiano es autor de 'Hawái'?", "Maluma", "Sebastián Yatra", "Camilo"],
+        ["¿Qué actor mexicano protagonizó 'No se aceptan devoluciones'?", "Eugenio Derbez", "Diego Luna", "Omar Chaparro"],
+        ["¿Qué artista pintó 'La noche estrellada'?", "Vincent van Gogh", "Claude Monet", "Salvador Dalí"],
+        ["¿Qué cantante estadounidense tiene fans llamados 'Swifties'?", "Taylor Swift", "Ariana Grande", "Dua Lipa"],
+        ["¿Quién es el creador de 'Los Simpson'?", "Matt Groening", "Seth MacFarlane", "Trey Parker"],
+        ["¿Qué director dirigió 'Pulp Fiction' y 'Django Unchained'?", "Quentin Tarantino", "Martin Scorsese", "Ridley Scott"],
+        ["¿Qué actriz protagonizó 'Barbie' (2023)?", "Margot Robbie", "Anne Hathaway", "Emma Stone"],
+        ["¿Qué actriz mexicana es conocida como 'La Doña'?", "María Félix", "Dolores del Río", "Katy Jurado"],
+        ["¿Qué artista mexicana es famosa por sus autorretratos?", "Frida Kahlo", "Remedios Varo", "Leonora Carrington"],
+        ["¿Qué compositor alemán escribió la Novena Sinfonía?", "Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach"],
+        ["¿Qué actor interpretó a Jack Sparrow?", "Johnny Depp", "Orlando Bloom", "Hugh Jackman"],
+        ["¿Qué cantante colombiana interpretó 'Hips Don't Lie'?", "Shakira", "Karol G", "Becky G"],
+        ["¿Qué actor interpretó a Batman en la trilogía de Nolan?", "Christian Bale", "Ben Affleck", "Robert Pattinson"],
+        ["¿Qué escritor creó a 'Sherlock Holmes'?", "Arthur Conan Doyle", "Agatha Christie", "Edgar Allan Poe"],
+        ["¿Qué cantante estadounidense es conocida como 'Queen Bey'?", "Beyoncé", "Rihanna", "Alicia Keys"],
+        ["¿Qué cineasta dirigió 'El viaje de Chihiro'?", "Hayao Miyazaki", "Makoto Shinkai", "Isao Takahata"],
+        ["¿Qué actor protagonizó 'Forrest Gump'?", "Tom Hanks", "Kevin Costner", "Bill Murray"],
+        ["¿Qué cantante canadiense es conocido como 'Drizzy'?", "Drake", "The Weeknd", "Post Malone"],
+        ["¿Qué actriz mexicana protagonizó 'Roma' (2018)?", "Yalitza Aparicio", "Salma Hayek", "Melissa Barrera"],
+        ["¿Qué músico británico fue vocalista de Queen?", "Freddie Mercury", "David Bowie", "Elton John"],
+        ["¿Qué cantante mexicano es famoso por 'Ella baila sola'?", "Peso Pluma", "Junior H", "Fuerza Regida"],
+        ["¿Qué actriz protagonizó 'Los juegos del hambre'?", "Jennifer Lawrence", "Zendaya", "Florence Pugh"],
+        ["¿Qué escritor colombiano ganó el Nobel de Literatura en 1982?", "Gabriel García Márquez", "Mario Vargas Llosa", "Julio Cortázar"],
+        ["¿Qué actor interpretó a Deadpool en el cine?", "Ryan Reynolds", "Hugh Jackman", "Chris Hemsworth"],
+        ["¿Qué cantante británica es famosa por 'Rolling in the Deep'?", "Adele", "Amy Winehouse", "Florence Welch"],
+        ["¿Qué científico formuló la gravitación universal?", "Isaac Newton", "Galileo Galilei", "Johannes Kepler"],
+        ["¿Qué actriz interpretó a Hermione Granger?", "Emma Watson", "Sophie Turner", "Saoirse Ronan"],
+        ["¿Qué cantante puertorriqueño es 'El Big Boss'?", "Daddy Yankee", "Don Omar", "Wisin"],
+        ["¿Qué director mexicano ganó el Óscar por 'La forma del agua'?", "Guillermo del Toro", "Pedro Almodóvar", "Denis Villeneuve"],
+        ["¿Qué director mexicano ganó el Óscar por 'Gravity'?", "Alfonso Cuarón", "Rodrigo Prieto", "Emmanuel Lubezki"],
+        ["¿Qué director mexicano ganó el Óscar por 'Birdman'?", "Alejandro González Iñárritu", "Michel Franco", "Carlos Reygadas"],
+        ["¿Qué cantante estadounidense lanzó 'Billie Jean'?", "Michael Jackson", "Prince", "Stevie Wonder"],
+        ["¿Qué artista español pintó el 'Guernica'?", "Pablo Picasso", "Joan Miró", "Francisco de Goya"],
+        ["¿Qué actriz interpretó a Wonder Woman en el DCEU?", "Gal Gadot", "Scarlett Johansson", "Brie Larson"],
+        ["¿Qué músico jamaicano popularizó el reggae?", "Bob Marley", "Peter Tosh", "Jimmy Cliff"],
+        ["¿Qué actor protagonizó 'Matrix' como Neo?", "Keanu Reeves", "Laurence Fishburne", "Hugo Weaving"],
+        ["¿Qué cantante estadounidense es famosa por 'Bad Guy'?", "Billie Eilish", "Olivia Rodrigo", "Halsey"],
+        ["¿Qué comediante mexicano creó 'El Chavo del 8'?", "Roberto Gómez Bolaños", "Carlos Villagrán", "Ramón Valdés"],
+        ["¿Qué cantante española es conocida como 'La Rosalía'?", "Rosalía", "Aitana", "Bad Gyal"],
+        ["¿Qué actor protagonizó 'Gladiador' (2000)?", "Russell Crowe", "Joaquin Phoenix", "Gerard Butler"],
+        ["¿Qué científico propuso la selección natural?", "Charles Darwin", "Gregor Mendel", "Alfred Russel Wallace"],
+        ["¿Qué cantante estadounidense es conocida por 'Poker Face'?", "Lady Gaga", "Katy Perry", "Christina Aguilera"],
+        ["¿Qué actor interpretó a Spider-Man en 'No Way Home'?", "Tom Holland", "Andrew Garfield", "Tobey Maguire"],
+      ],
+      geografia: [
+        ["¿Cuál es el país más grande del mundo por superficie?", "Rusia", "Canadá", "China"],
+        ["¿Cuál es el río más largo del mundo?", "Río Amazonas", "Río Nilo", "Río Yangtsé"],
+        ["¿Cuál es la capital de Japón?", "Tokio", "Kioto", "Osaka"],
+        ["¿En qué continente se encuentra el desierto del Sahara?", "África", "Asia", "Australia"],
+        ["¿Cuál es la montaña más alta sobre el nivel del mar?", "Monte Everest", "K2", "Mont Blanc"],
+        ["¿Cuál es el océano más grande de la Tierra?", "Océano Pacífico", "Océano Atlántico", "Océano Índico"],
+        ["¿Cuál es la capital de Canadá?", "Ottawa", "Toronto", "Vancouver"],
+        ["¿Qué país tiene forma de bota en el mapa?", "Italia", "Portugal", "Grecia"],
+        ["¿Cuál es el país con más habitantes del mundo?", "India", "China", "Estados Unidos"],
+        ["¿En qué país se encuentra Machu Picchu?", "Perú", "Bolivia", "Ecuador"],
+        ["¿Cuál es la capital de Australia?", "Canberra", "Sídney", "Melbourne"],
+        ["¿Cuál es el estado más grande de México por superficie?", "Chihuahua", "Sonora", "Coahuila"],
+        ["¿Cuál es la capital de Brasil?", "Brasilia", "Río de Janeiro", "São Paulo"],
+        ["¿Cuál es el país más pequeño del mundo por superficie?", "Ciudad del Vaticano", "Mónaco", "San Marino"],
+        ["¿Qué estrecho separa a Europa de África?", "Estrecho de Gibraltar", "Estrecho de Bering", "Canal de la Mancha"],
+        ["¿Cuál es el lago más grande del mundo por superficie?", "Mar Caspio", "Lago Superior", "Lago Baikal"],
+        ["¿Cuál es la capital de Argentina?", "Buenos Aires", "Córdoba", "Montevideo"],
+        ["¿En qué país se encuentra el Monte Fuji?", "Japón", "China", "Nepal"],
+        ["¿Cuál es el desierto más árido del mundo (no polar)?", "Desierto de Atacama", "Desierto de Gobi", "Desierto de Mojave"],
+        ["¿Qué cordillera recorre el oeste de Sudamérica?", "Cordillera de los Andes", "Montañas Rocosas", "Alpes"],
+        ["¿Cuál es la capital de Egipto?", "El Cairo", "Alejandría", "Luxor"],
+        ["¿Qué océano baña las costas occidentales de África?", "Océano Atlántico", "Océano Pacífico", "Océano Ártico"],
+        ["¿Cuál es la capital de Alemania?", "Berlín", "Múnich", "Hamburgo"],
+        ["¿Qué país es conocido como 'La Tierra del Sol Naciente'?", "Japón", "Corea del Sur", "Tailandia"],
+        ["¿Cuál es la capital de Corea del Sur?", "Seúl", "Busán", "Tokio"],
+        ["¿Qué río atraviesa la ciudad de París?", "Sena", "Ródano", "Loira"],
+        ["¿Qué río atraviesa la ciudad de Londres?", "Támesis", "Danubio", "Rin"],
+        ["¿Cuál es la capital de Noruega?", "Oslo", "Bergen", "Copenhague"],
+        ["¿En qué continente se encuentra Islandia?", "Europa", "Norteamérica", "Oceanía"],
+        ["¿Cuál es el país con más islas del mundo?", "Suecia", "Indonesia", "Filipinas"],
+        ["¿Cuál es la capital ejecutiva de Sudáfrica?", "Pretoria", "Johannesburgo", "Durban"],
+        ["¿Qué canal conecta el Mediterráneo con el mar Rojo?", "Canal de Suez", "Canal de Panamá", "Canal de Kiel"],
+        ["¿Cuál es la capital de Turquía?", "Ankara", "Estambul", "Esmirna"],
+        ["¿Qué península comparten España y Portugal?", "Península ibérica", "Península itálica", "Península balcánica"],
+        ["¿Cuál es el volcán más alto del mundo?", "Ojos del Salado", "Cotopaxi", "Popocatépetl"],
+        ["¿Cuál es la capital de Chile?", "Santiago", "Valparaíso", "Lima"],
+        ["¿En qué país se encuentra el Gran Cañón?", "Estados Unidos", "Canadá", "México"],
+        ["¿Cuál es el mar interior más grande del mundo?", "Mar Mediterráneo", "Mar Negro", "Mar Rojo"],
+        ["¿Cuál es la capital de Grecia?", "Atenas", "Tesalónica", "Sofía"],
+        ["¿Qué país tiene mayor extensión de costa en el mundo?", "Canadá", "Indonesia", "Rusia"],
+        ["¿Cuál es la capital de Colombia?", "Bogotá", "Medellín", "Cali"],
+        ["¿En qué océano se encuentran las islas Maldivas?", "Océano Índico", "Océano Pacífico", "Océano Atlántico"],
+        ["¿Cuál es la capital de Suecia?", "Estocolmo", "Gotemburgo", "Helsinki"],
+        ["¿Qué país sudamericano no tiene mar además de Bolivia?", "Paraguay", "Uruguay", "Guyana"],
+        ["¿Cuál es la capital de Marruecos?", "Rabat", "Casablanca", "Marrakech"],
+        ["¿Qué meseta ocupa gran parte del centro de España?", "Meseta Central", "Meseta del Tíbet", "Altiplano Andino"],
+        ["¿Cuál es la capital de Nueva Zelanda?", "Wellington", "Auckland", "Christchurch"],
+        ["¿Cuál es el punto más profundo de los océanos?", "Fosa de las Marianas", "Fosa de Tonga", "Fosa de Puerto Rico"],
+        ["¿Qué país es el más poblado de África?", "Nigeria", "Etiopía", "Egipto"],
+        ["¿Cuál es la capital de Portugal?", "Lisboa", "Oporto", "Madrid"],
+      ],
+    };
+
+    const state = {
+      screen: 'menu',
+      mode: 'mixto',
+      playerNames: ['Jugador 1', 'Jugador 2'],
+      players: [],
+      turnIndex: 0,
+      deck: [],
+      currentQuestion: null,
+      answered: false,
+      timeLeft: QUESTION_SECONDS,
+      timerId: null,
+      soundEnabled: true,
+    };
+
+    // Sintetizador Web Audio API (sin archivos externos)
+    const SoundFX = (() => {
+      let ctx = null;
+
+      function getContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function tone(freq, duration, type = 'sine', gainPeak = 0.08, delay = 0) {
+        const audio = getContext();
+        if (!audio) return;
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        pop(pitch = 580, volume = 0.055) {
+          const audio = getContext();
+          if (!audio) return;
+          const now = audio.currentTime;
+          if (now - lastPopTime < POP_COOLDOWN_SEC) return;
+          lastPopTime = now;
+
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = 'sine';
+          const startFreq = Math.max(240, pitch * 0.72);
+          const peakFreq = pitch * 1.38;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(peakFreq, now + 0.045);
+          osc.frequency.exponentialRampToValueAtTime(startFreq * 0.9, now + 0.095);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        },
+        tick(urgent = false) {
+          tone(urgent ? 880 : 620, 0.07, 'triangle', urgent ? 0.09 : 0.04);
+        },
+        correct() {
+          tone(523.25, 0.14, 'triangle', 0.09, 0);
+          tone(659.25, 0.14, 'triangle', 0.09, 0.09);
+          tone(783.99, 0.24, 'triangle', 0.1, 0.18);
+        },
+        wrong(timeout = false) {
+          tone(timeout ? 280 : 330, 0.18, 'sawtooth', 0.06, 0);
+          tone(210, 0.28, 'sawtooth', 0.06, 0.14);
+        },
+        victory() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => tone(n, i === notes.length - 1 ? 0.45 : 0.16, 'triangle', 0.1, i * 0.13));
+        },
+      };
+    })();
+
+    // Referencias DOM
+    const screens = {
+      menu: document.getElementById('screen-menu'),
+      players: document.getElementById('screen-players'),
+      quiz: document.getElementById('screen-quiz'),
+      victory: document.getElementById('screen-victory'),
+    };
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg, type = 'info') {
+      toastEl.textContent = msg;
+      toastEl.className = 'mb-4 px-4 py-3 rounded-xl border text-sm font-medium shadow-sm ';
+      if (type === 'error') {
+        toastEl.className += 'bg-red-50 text-red-700 border-red-200';
+      } else if (type === 'success') {
+        toastEl.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      } else {
+        toastEl.className += 'bg-blue-50 text-blue-700 border-blue-200';
+      }
+      toastEl.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+    }
+
+    function setScreen(name) {
+      if (name !== 'quiz') stopTimer();
+      const changed = state.screen !== name;
+      state.screen = name;
+      Object.entries(screens).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== name);
+      });
+      if (changed) SoundFX.pop(540, 0.045);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function renderTimerUI() {
+      const countdownEl = document.getElementById('timer-countdown');
+      const barEl = document.getElementById('timer-bar');
+      const pct = Math.max(0, Math.min(100, (state.timeLeft / QUESTION_SECONDS) * 100));
+
+      countdownEl.textContent = `${state.timeLeft}s`;
+      barEl.style.width = `${pct}%`;
+
+      if (state.timeLeft <= 3) {
+        countdownEl.className = 'px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 tabular-nums animate-pulse';
+        barEl.className = 'h-full bg-red-500 transition-all duration-200';
+      } else if (state.timeLeft <= 6) {
+        countdownEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums';
+        barEl.className = 'h-full bg-amber-500 transition-all duration-200';
+      } else {
+        countdownEl.className = 'px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 tabular-nums';
+        barEl.className = 'h-full bg-emerald-500 transition-all duration-200';
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timeLeft = QUESTION_SECONDS;
+      renderTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (state.answered) {
+          stopTimer();
+          return;
+        }
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          renderTimerUI();
+          stopTimer();
+          handleTimeout();
+          return;
+        }
+        renderTimerUI();
+        if (state.timeLeft <= 3) {
+          SoundFX.tick(true);
+        }
+      }, 1000);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck(mode) {
+      if (mode === 'mixto') {
+        const combined = [];
+        Object.entries(QUESTION_BANK).forEach(([topic, list]) => {
+          list.forEach(([q, correct, w1, w2]) => {
+            combined.push({ topic, question: q, correct, options: shuffle([correct, w1, w2]) });
+          });
+        });
+        return shuffle(combined);
+      }
+      const list = QUESTION_BANK[mode] || [];
+      return shuffle(
+        list.map(([q, correct, w1, w2]) => ({
+          topic: mode,
+          question: q,
+          correct,
+          options: shuffle([correct, w1, w2]),
+        }))
+      );
+    }
+
+    // Pantalla 2: Configuración de jugadores
+    function renderPlayerSetup() {
+      document.getElementById('selected-mode-title').textContent = MODE_LABELS[state.mode];
+      document.getElementById('player-count-display').textContent = state.playerNames.length;
+      document.getElementById('btn-dec-players').disabled = state.playerNames.length <= MIN_PLAYERS;
+      document.getElementById('btn-inc-players').disabled = state.playerNames.length >= MAX_PLAYERS;
+      document.getElementById('btn-add-player').disabled = state.playerNames.length >= MAX_PLAYERS;
+
+      const listEl = document.getElementById('players-list');
+      listEl.innerHTML = '';
+
+      state.playerNames.forEach((name, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5';
+
+        const badge = document.createElement('span');
+        badge.className = 'w-8 h-8 rounded-xl bg-blue-700 text-white font-bold text-sm flex items-center justify-center shrink-0';
+        badge.textContent = idx + 1;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 24;
+        input.value = name;
+        input.placeholder = `Jugador ${idx + 1}`;
+        input.className = 'flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:border-blue-600';
+        input.addEventListener('input', (e) => {
+          state.playerNames[idx] = e.target.value;
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.disabled = state.playerNames.length <= MIN_PLAYERS;
+        removeBtn.title = 'Quitar jugador';
+        removeBtn.className = 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition disabled:opacity-35';
+        removeBtn.textContent = 'Quitar';
+        removeBtn.addEventListener('click', () => {
+          if (state.playerNames.length <= MIN_PLAYERS) return;
+          state.playerNames.splice(idx, 1);
+          renderPlayerSetup();
+        });
+
+        row.append(badge, input, removeBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function addPlayer() {
+      if (state.playerNames.length >= MAX_PLAYERS) {
+        SoundFX.pop(360, 0.04);
+        showToast('Máximo 10 jugadores permitidos.', 'error');
+        return;
+      }
+      const nextNum = state.playerNames.length + 1;
+      state.playerNames.push(`Jugador ${nextNum}`);
+      SoundFX.pop(700, 0.055);
+      renderPlayerSetup();
+    }
+
+    function removeLastPlayer() {
+      if (state.playerNames.length <= MIN_PLAYERS) {
+        SoundFX.pop(360, 0.04);
+        showToast('Mínimo 2 jugadores requeridos.', 'error');
+        return;
+      }
+      state.playerNames.pop();
+      SoundFX.pop(460, 0.05);
+      renderPlayerSetup();
+    }
+
+    // Pantalla 3: Quiz
+    function startQuiz() {
+      SoundFX.pop(760, 0.065);
+      const cleaned = state.playerNames.map((n, i) => (n || '').trim() || `Jugador ${i + 1}`);
+      state.players = cleaned.map((name, id) => ({
+        id,
+        name,
+        score: 0,
+        hits: 0,
+      }));
+      state.turnIndex = 0;
+      state.deck = buildDeck(state.mode);
+      state.answered = false;
+
+      setScreen('quiz');
+      loadNextQuestion();
+    }
+
+    function drawQuestion() {
+      if (state.deck.length === 0) {
+        state.deck = buildDeck(state.mode);
+        showToast('Se agotó el mazo: se barajó un nuevo mazo de preguntas.', 'info');
+      }
+      return state.deck.pop();
+    }
+
+    function renderScoreboard() {
+      const list = document.getElementById('scoreboard-list');
+      list.innerHTML = '';
+
+      state.players.forEach((p, idx) => {
+        const isTurn = idx === state.turnIndex;
+        const li = document.createElement('li');
+        li.className = `rounded-2xl p-3.5 border transition flex items-center justify-between gap-3 ${
+          isTurn
+            ? 'bg-blue-50 border-blue-400 shadow-sm'
+            : 'bg-slate-50/70 border-slate-200'
+        }`;
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0';
+        left.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</span>
+            ${isTurn ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-700 text-white">Turno</span>' : ''}
+          </div>
+          <span class="text-xs text-emerald-700 font-semibold">${p.hits}/${WIN_GOAL} aciertos</span>
+        `;
+
+        const right = document.createElement('div');
+        right.className = 'text-right shrink-0';
+        right.innerHTML = `<span class="text-sm font-extrabold text-blue-800">${p.score} pts</span>`;
+
+        li.append(left, right);
+        list.appendChild(li);
+      });
+    }
+
+    function loadNextQuestion() {
+      state.answered = false;
+      state.currentQuestion = drawQuestion();
+
+      const player = state.players[state.turnIndex];
+      document.getElementById('quiz-mode-badge').textContent = MODE_LABELS[state.mode];
+      document.getElementById('quiz-question-topic').textContent = `Tema: ${MODE_LABELS[state.currentQuestion.topic]}`;
+      document.getElementById('turn-player-name').textContent = player.name;
+      document.getElementById('turn-player-score').textContent = `${player.score} pts`;
+      document.getElementById('turn-player-progress').textContent = `${player.hits}/${WIN_GOAL} aciertos`;
+
+      const pct = Math.min(100, Math.round((player.hits / WIN_GOAL) * 100));
+      document.getElementById('turn-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('question-text').textContent = state.currentQuestion.question;
+
+      const optionsEl = document.getElementById('options-container');
+      optionsEl.innerHTML = '';
+
+      const letters = ['A', 'B', 'C'];
+      state.currentQuestion.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-600 hover:bg-blue-50/40 text-left font-semibold text-slate-800';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">${letters[i]}</span>
+          <span>${escapeHtml(opt)}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(opt, btn));
+        optionsEl.appendChild(btn);
+      });
+
+      document.getElementById('feedback-box').classList.add('hidden');
+      renderScoreboard();
+      startTimer();
+    }
+
+    function revealCorrectOption(clickedBtn, isCorrect) {
+      const optionButtons = Array.from(document.querySelectorAll('#options-container button'));
+      optionButtons.forEach((btn) => {
+        btn.disabled = true;
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === state.currentQuestion.correct) {
+          btn.className = 'option-btn w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left font-bold text-emerald-900';
+          btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'option-btn w-full flex items-center gap-3.5 p-4 rounded-2xl border-2 border-red-500 bg-red-50 text-left font-bold text-red-900';
+          btn.querySelector('span:first-child').className = 'w-8 h-8 rounded-xl bg-red-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0';
+        }
+      });
+    }
+
+    function handleAnswer(selectedOption, clickedBtn) {
+      if (state.answered) return;
+      SoundFX.pop(640, 0.05);
+      state.answered = true;
+      stopTimer();
+
+      const player = state.players[state.turnIndex];
+      const isCorrect = selectedOption === state.currentQuestion.correct;
+      revealCorrectOption(clickedBtn, isCorrect);
+
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackDetail = document.getElementById('feedback-detail');
+
+      if (isCorrect) {
+        player.hits += 1;
+        player.score += 1;
+        SoundFX.correct();
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-emerald-300 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        feedbackTitle.className = 'font-extrabold text-base text-emerald-800';
+        feedbackTitle.textContent = '¡Respuesta correcta! (+1 punto, +1 acierto)';
+        feedbackDetail.className = 'text-sm mt-0.5 text-emerald-700';
+        feedbackDetail.textContent = `${player.name} lleva ${player.hits}/${WIN_GOAL} aciertos.`;
+      } else {
+        player.score = Math.max(0, player.score - 1);
+        SoundFX.wrong(false);
+        feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-blue-300 bg-blue-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        feedbackTitle.className = 'font-extrabold text-base text-blue-900';
+        feedbackTitle.textContent = 'Respuesta incorrecta (-1 punto, mínimo 0)';
+        feedbackDetail.className = 'text-sm mt-0.5 text-blue-700';
+        feedbackDetail.textContent = `La respuesta correcta era: ${state.currentQuestion.correct}`;
+      }
+
+      document.getElementById('turn-player-score').textContent = `${player.score} pts`;
+      document.getElementById('turn-player-progress').textContent = `${player.hits}/${WIN_GOAL} aciertos`;
+      document.getElementById('turn-progress-bar').style.width = `${Math.min(100, Math.round((player.hits / WIN_GOAL) * 100))}%`;
+      renderScoreboard();
+
+      const nextBtn = document.getElementById('btn-next-turn');
+      nextBtn.textContent = player.hits >= WIN_GOAL ? 'Ver ganador 🏆' : 'Siguiente turno →';
+      feedbackBox.classList.remove('hidden');
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+
+      const player = state.players[state.turnIndex];
+      player.score = Math.max(0, player.score - 1);
+      revealCorrectOption(null, false);
+      SoundFX.wrong(true);
+
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackDetail = document.getElementById('feedback-detail');
+
+      feedbackBox.className = 'rounded-2xl p-4 sm:p-5 border border-red-300 bg-red-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+      feedbackTitle.className = 'font-extrabold text-base text-red-800';
+      feedbackTitle.textContent = '¡Tiempo agotado! (-1 punto, mínimo 0)';
+      feedbackDetail.className = 'text-sm mt-0.5 text-red-700';
+      feedbackDetail.textContent = `La respuesta correcta era: ${state.currentQuestion.correct}`;
+
+      document.getElementById('turn-player-score').textContent = `${player.score} pts`;
+      renderScoreboard();
+
+      const nextBtn = document.getElementById('btn-next-turn');
+      nextBtn.textContent = 'Siguiente turno →';
+      feedbackBox.classList.remove('hidden');
+    }
+
+    function nextTurn() {
+      const currentPlayer = state.players[state.turnIndex];
+      if (currentPlayer.hits >= WIN_GOAL) {
+        showVictory(currentPlayer);
+        return;
+      }
+      state.turnIndex = (state.turnIndex + 1) % state.players.length;
+      loadNextQuestion();
+    }
+
+    // Pantalla 4: Victoria
+    function showVictory(winner) {
+      stopTimer();
+      SoundFX.victory();
+      document.getElementById('winner-heading').textContent = `¡Ganó ${winner.name}!`;
+      document.getElementById('winner-subtitle').textContent = `Alcanzó ${winner.hits} aciertos con ${winner.score} puntos en el modo ${MODE_LABELS[state.mode]}.`;
+
+      const sorted = [...state.players].sort((a, b) => {
+        if (b.hits !== a.hits) return b.hits - a.hits;
+        return b.score - a.score;
+      });
+
+      const tbody = document.getElementById('final-standings-body');
+      tbody.innerHTML = '';
+
+      sorted.forEach((p, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx === 0 ? 'bg-emerald-50/70 font-bold' : '';
+        tr.innerHTML = `
+          <td class="py-3 px-4">${idx + 1}</td>
+          <td class="py-3 px-4 text-slate-900">${escapeHtml(p.name)}</td>
+          <td class="py-3 px-4 text-center text-emerald-700">${p.hits}/${WIN_GOAL}</td>
+          <td class="py-3 px-4 text-right text-blue-800">${p.score} pts</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      setScreen('victory');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Eventos
+    document.querySelectorAll('.mode-card').forEach((card) => {
+      card.addEventListener('pointerenter', () => SoundFX.pop(520, 0.028));
+      card.addEventListener('click', () => {
+        SoundFX.pop(680, 0.06);
+        state.mode = card.dataset.mode;
+        renderPlayerSetup();
+        setScreen('players');
+      });
+    });
+
+    document.getElementById('btn-back-menu').addEventListener('click', () => {
+      SoundFX.pop(480, 0.05);
+      setScreen('menu');
+    });
+    document.getElementById('btn-quit-to-menu').addEventListener('click', () => {
+      SoundFX.pop(480, 0.05);
+      setScreen('menu');
+    });
+    document.getElementById('btn-victory-menu').addEventListener('click', () => {
+      SoundFX.pop(520, 0.05);
+      setScreen('menu');
+    });
+    document.getElementById('btn-dec-players').addEventListener('click', removeLastPlayer);
+    document.getElementById('btn-inc-players').addEventListener('click', addPlayer);
+    document.getElementById('btn-add-player').addEventListener('click', addPlayer);
+    document.getElementById('btn-start-quiz').addEventListener('click', startQuiz);
+    document.getElementById('btn-next-turn').addEventListener('click', () => {
+      SoundFX.pop(620, 0.05);
+      nextTurn();
+    });
+    document.getElementById('btn-play-again').addEventListener('click', startQuiz);
+
+    const soundBtn = document.getElementById('btn-toggle-sound');
+    soundBtn.addEventListener('click', () => {
+      const wasEnabled = state.soundEnabled;
+      state.soundEnabled = !state.soundEnabled;
+      if (wasEnabled) {
+        SoundFX.pop(390, 0.05);
+      }
+      soundBtn.setAttribute('aria-pressed', String(state.soundEnabled));
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = state.soundEnabled ? 'Sonido' : 'Silencio';
+      if (state.soundEnabled) {
+        SoundFX.pop(740, 0.06);
+      }
+      showToast(state.soundEnabled ? 'Sonido activado.' : 'Sonido silenciado.', 'info');
+    });
+  </script>
+</body>
+</html>
